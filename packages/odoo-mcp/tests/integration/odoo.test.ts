@@ -167,9 +167,9 @@ describe('stdio transport', () => {
   });
 
   // AC-2 ────────────────────────────────────────────────────────────────────
-  it('tools/list returns exactly 10 tools', async () => {
+  it('tools/list returns exactly 9 tools', async () => {
     const { tools } = await stdioClient.listTools();
-    expect(tools).toHaveLength(10);
+    expect(tools).toHaveLength(9);
   });
 
   // AC-2, AC-5 ──────────────────────────────────────────────────────────────
@@ -268,10 +268,10 @@ describe('http transport', () => {
     expect(info?.name).toBe('odoo-mcp');
   });
 
-  it('tools/list returns exactly 10 tools over HTTP', async () => {
+  it('tools/list returns exactly 9 tools over HTTP', async () => {
     if (!httpClient) return;
     const { tools } = await httpClient.listTools();
-    expect(tools).toHaveLength(10);
+    expect(tools).toHaveLength(9);
   });
 
   it('odoo_search_read on res.partner returns a JSON array over HTTP', async () => {

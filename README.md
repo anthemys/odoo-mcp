@@ -27,7 +27,7 @@ The connector is intentionally self-hosted. NETLINKS does not run a hosted servi
 
 ---
 
-> ⚠️ **Read this first.** This connector gives Claude **direct read and write access** to your Odoo data — including the ability to `create`, `write`, and `unlink` records. Claude is an AI; it can misinterpret requests, hallucinate field names, or perform destructive operations you didn't intend. **Test against a development Odoo before pointing it at production**, and use a dedicated `mcp_user` with Odoo security groups scoped to only what you need. The maintainers accept no liability for data loss, business interruption, or any other harm — see the [Disclaimer](#disclaimer) section below.
+> ⚠️ **Read this first.** This connector gives Claude **direct read and write access** to your Odoo data — including the ability to `create` and `write` records. Claude cannot delete records through this connector, but it can still misinterpret requests or hallucinate field names. **Test against a development Odoo before pointing it at production**, and use a dedicated `mcp_user` with Odoo security groups scoped to only what you need. The maintainers accept no liability for data loss, business interruption, or any other harm — see the [Disclaimer](#disclaimer) section below.
 
 ---
 
@@ -54,7 +54,7 @@ claude mcp add odoo --scope user \
 
 ### 3. Verify
 
-In a new `claude` session, type `/mcp`. You should see **odoo** listed with **✓ Connected**, 10 tools, and 7 resources.
+In a new `claude` session, type `/mcp`. You should see **odoo** listed with **✓ Connected**, 9 tools, and 7 resources.
 
 ### 4. Try it
 
@@ -101,7 +101,6 @@ Run `pnpm audit` from the repo root to check for known vulnerabilities in produc
 | `odoo_read` | Read specific record IDs |
 | `odoo_create` | Create one or many records |
 | `odoo_write` | Update existing records |
-| `odoo_unlink` | Delete records |
 | `odoo_search_count` | Count records matching a domain |
 | `odoo_execute` | Call any model method (`execute_kw`). Model + method validated against strict regex |
 | `odoo_run_report` | Render a QWeb PDF report and return base64 |
@@ -156,7 +155,7 @@ Structured JSON log lines go to stderr unconditionally. Set `ODOO_MCP_LOG_FILE` 
 - **Session map populated via `onsessioninitialized` callback.** The SDK sets `transport.sessionId` lazily inside `handleRequest` (when it processes the `initialize` JSON-RPC), not at construction. v0.2.1 captured the id too early (always `undefined`), so the sessions map stayed empty and clients sent no-session GETs that 400'd.
 - **JSON body parsed before reaching the SDK.** `StreamableHTTPServerTransport.handleRequest(req, res, parsedBody?)` expects the third arg to be the pre-parsed body, not a raw Buffer. Passing a Buffer made the SDK silently skip session initialization.
 
-**v0.2.1 (shipped, superseded by 0.2.2)** — OAuth 2.1 Authorization Code + PKCE replaces the static bearer token. Per-user identity end-to-end: each end-user authenticates with their own Odoo credentials, gets their own access token, and tool calls execute under their per-user `OdooClient` via an `AsyncLocalStorage`-propagated `user_id`. Admin API (`/admin/users`) for the allowlist with admin-password auth + rate limiting. Encrypted credential store (AES-256-GCM, per-record IV, `chmod 0o600`); tokens stored as SHA-256 hashes only. CSRF protection on the consent form (HttpOnly + SameSite=Strict cookie + `timingSafeEqual`). Bundled CLI subcommands: `odoo-mcp users {list|allow|revoke}` + `odoo-mcp auth <url>`. Security posture: 99/100. Same 10 tools, same 7 resources.
+**v0.2.1 (shipped, superseded by 0.2.2)** — OAuth 2.1 Authorization Code + PKCE replaces the static bearer token. Per-user identity end-to-end: each end-user authenticates with their own Odoo credentials, gets their own access token, and tool calls execute under their per-user `OdooClient` via an `AsyncLocalStorage`-propagated `user_id`. Admin API (`/admin/users`) for the allowlist with admin-password auth + rate limiting. Encrypted credential store (AES-256-GCM, per-record IV, `chmod 0o600`); tokens stored as SHA-256 hashes only. CSRF protection on the consent form (HttpOnly + SameSite=Strict cookie + `timingSafeEqual`). Bundled CLI subcommands: `odoo-mcp users {list|allow|revoke}` + `odoo-mcp auth <url>`. Security posture: 99/100. The hardened deployment exposes 9 tools and 7 resources.
 
 **v0.2.0 (shipped)** — Streaming HTTP transport mode (env var `MODE=http`), static bearer-token auth (superseded by v0.2.1 OAuth), `/health` endpoint with proxy-aware redaction, Fly.io deploy guide, real-Odoo integration tests. Unlocked Claude Desktop's newer connector UI and Claude Cowork.
 
@@ -170,7 +169,7 @@ This software is provided **AS IS**, without warranty of any kind, express or im
 
 What this means in practice:
 
-- **Data loss and modification.** Claude can call `odoo_unlink` to delete records, `odoo_write` to modify them, and `odoo_create` to add them. If you grant the connector access to a production Odoo instance and Claude performs a destructive operation, the responsibility is yours — set up appropriate Odoo security groups, audit trails, and backups before deploying.
+- **Data modification.** Claude can call `odoo_write` to modify records and `odoo_create` to add them; `odoo_unlink` is not exposed, and generic method/action calls reject `unlink`. If you grant the connector access to a production Odoo instance, set up appropriate Odoo security groups, audit trails, and backups before deploying.
 - **Operational impact.** Claude may issue many RPC requests per query, especially `odoo_search_read` against large tables. Test query patterns against a development Odoo before exposing the connector to production workloads.
 - **Information disclosure.** The connector transmits your Odoo data to Anthropic's Claude API as part of normal operation. Review Anthropic's data handling policy before connecting Odoo instances containing personal data, financial records, or regulated information.
 - **No affiliation.** NETLINKS Inc is not affiliated with Anthropic, Odoo SA, or any of their subsidiaries. "Claude", "Anthropic", "Odoo", and related marks are the property of their respective owners.

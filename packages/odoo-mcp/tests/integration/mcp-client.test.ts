@@ -46,14 +46,14 @@ beforeAll(async () => {
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
- * Assert that all 10 registered tools expose a non-empty inputSchema.properties.
+ * Assert that all 9 registered tools expose a non-empty inputSchema.properties.
  *
  * This is the primary regression guard for the v0.1.0 bug where every tool
  * shipped with `inputSchema: {}` (properties missing entirely).
  */
 async function assertAllToolsHavePopulatedSchemas(client: Client): Promise<void> {
   const { tools } = await client.listTools();
-  expect(tools, 'tools/list should return exactly 10 tools').toHaveLength(10);
+  expect(tools, 'tools/list should return exactly 9 tools').toHaveLength(9);
   for (const tool of tools) {
     const props = (tool.inputSchema as { properties?: Record<string, unknown> } | undefined)
       ?.properties;
@@ -118,7 +118,7 @@ describe('MCP client contract — stdio transport', () => {
   });
 
   it(
-    'all 10 tools have non-empty inputSchema.properties (v0.1.0 regression guard)',
+    'all 9 tools have non-empty inputSchema.properties (v0.1.0 regression guard)',
     async () => {
       await assertAllToolsHavePopulatedSchemas(client);
     },
