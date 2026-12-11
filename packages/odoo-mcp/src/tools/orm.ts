@@ -15,7 +15,6 @@ import {
   readSchema,
   searchCountSchema,
   searchReadSchema,
-  unlinkSchema,
   writeSchema,
 } from './schemas.js';
 
@@ -258,32 +257,6 @@ export function registerOrmTools(
         'odoo_write',
         parseResult.data,
         (parsed, context) => client.write(parsed.model, parsed.ids, parsed.values, context),
-        logger,
-        client,
-        session,
-        user_id,
-      );
-    },
-  );
-
-  server.registerTool(
-    'odoo_unlink',
-    {
-      description: 'Delete records. Returns true on success.',
-      inputSchema: unlinkSchema.shape,
-    },
-    async (args) => {
-      const { client, session } = await clientResolver();
-      const user_id = await getUserId();
-      const t0 = Date.now();
-      const rawArgs = args as unknown as Record<string, unknown>;
-      const parseResult = unlinkSchema.safeParse(args);
-      if (!parseResult.success)
-        return zodErrorResult('odoo_unlink', parseResult.error, logger, t0, rawArgs, user_id);
-      return callOrm(
-        'odoo_unlink',
-        parseResult.data,
-        (parsed, context) => client.unlink(parsed.model, parsed.ids, context),
         logger,
         client,
         session,

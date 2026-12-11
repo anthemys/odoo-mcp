@@ -67,6 +67,20 @@ export function registerExecuteTool(
       }
 
       const parsed = parseResult.data;
+      if (parsed.method === 'unlink') {
+        return {
+          content: [
+            {
+              type: 'text' as const,
+              text: JSON.stringify({
+                error_type: 'AccessError',
+                message: 'The unlink method is disabled for this MCP server',
+              }),
+            },
+          ],
+          isError: true,
+        };
+      }
       try {
         if (parsed.allowed_company_ids) {
           validateCompanySubset(parsed.allowed_company_ids, session.allowedCompanyIds);

@@ -84,8 +84,8 @@ beforeEach(() => {
 // ---------------------------------------------------------------------------
 
 describe('tool registration', () => {
-  it('registers exactly 6 tools', () => {
-    expect(serverMock.registerTool).toHaveBeenCalledTimes(6);
+  it('tools/list excludes odoo_unlink', () => {
+    expect(serverMock.registerTool).toHaveBeenCalledTimes(5);
   });
 
   it('registers the expected tool names', () => {
@@ -96,7 +96,7 @@ describe('tool registration', () => {
     expect(names).toContain('odoo_read');
     expect(names).toContain('odoo_create');
     expect(names).toContain('odoo_write');
-    expect(names).toContain('odoo_unlink');
+    expect(names).not.toContain('odoo_unlink');
     expect(names).toContain('odoo_search_count');
   });
 });
@@ -340,23 +340,6 @@ describe('odoo_write — valid call', () => {
     expect(response.isError).toBe(true);
     const payload = JSON.parse(response.content[0].text);
     expect(payload.error_type).toBe('UserError');
-  });
-});
-
-// ---------------------------------------------------------------------------
-// odoo_unlink happy path
-// ---------------------------------------------------------------------------
-
-describe('odoo_unlink — valid call', () => {
-  it('calls client.unlink and returns true', async () => {
-    const response = (await serverMock.handlers['odoo_unlink']({
-      model: 'res.partner',
-      ids: [5],
-    })) as { isError: boolean; content: Array<{ type: string; text: string }> };
-
-    expect(clientMock.unlink).toHaveBeenCalledOnce();
-    expect(response.isError).toBe(false);
-    expect(JSON.parse(response.content[0].text)).toBe(true);
   });
 });
 
